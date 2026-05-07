@@ -2,11 +2,13 @@ package com.abatye.family_help_uae.service.serviceImpl;
 
 import com.abatye.family_help_uae.exception.Sec103_1093910_InvalidOperationException;
 import com.abatye.family_help_uae.exception.Sec103_1093910_ResourceNotFoundException;
+import com.abatye.family_help_uae.model.Sec103_1093910_Feedback;
 import com.abatye.family_help_uae.model.Sec103_1093910_Reputation;
 import com.abatye.family_help_uae.repository.Sec103_1093910_FeedbackRepository;
 import com.abatye.family_help_uae.repository.Sec103_1093910_HelpTaskRepository;
 import com.abatye.family_help_uae.repository.Sec103_1093910_ReputationRepository;
 import com.abatye.family_help_uae.repository.Sec103_1093910_FamilyRepository;
+import com.abatye.family_help_uae.reputation.BayesianReputationAlgorithm;
 import com.abatye.family_help_uae.service.Sec103_1093910_ReputationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,16 +22,16 @@ import java.util.List;
 /**
  * Service implementation for the family trust and reputation system.
  *
- * <h3>Trust / Reputation Algorithm (Assignment Requirement §5):</h3>
- * <ul>
- *   <li><b>avg_rating</b>     – arithmetic mean of all feedback ratings for the family (1–5 scale).</li>
- *   <li><b>total_reviews</b>  – total number of feedback entries received.</li>
- *   <li><b>completed_tasks</b>– total help tasks where this family acted as the helper and the task is COMPLETED.</li>
- *   <li><b>reliability_score</b> – composite score computed as:
- *       {@code (avg_rating / 5) * 0.6  +  clamp(completed_tasks / 10, 0, 1) * 0.4},
- *       scaled to [0, 5], providing a transparent, abuse-resistant metric.</li>
- * </ul>
+ * <h3>Scoring Algorithm</h3>
+ * <p>Scoring is fully delegated to
+ * {@link com.abatye.family_help_uae.reputation.BayesianReputationAlgorithm}.
+ * See that class for the complete formula, parameter definitions, and design rationale.</p>
  *
+ * <p>This service is responsible only for:</p>
+ * <ol>
+ *   <li>Fetching the raw data needed by the algorithm (feedback list, task list, global mean).</li>
+ *   <li>Persisting the result back to the {@code reputation} table.</li>
+ * </ol>
  */
 @Service
 @RequiredArgsConstructor
@@ -86,47 +88,59 @@ public class Sec103_1093910_ReputationServiceImpl implements Sec103_1093910_Repu
     }
 
     /**
-     * Recalculates and persists the reputation for a family based on their feedback
-     * history and completed tasks. Called after every new feedback submission or
-     * task completion event.
+     * Recalculates and persists the Bayesian reliability score for the given family.
      *
-     * <p>Formula (transparent, abuse-resistant):</p>
-     * <pre>
-     *   ratingWeight      = 0.6
-     *   completionWeight  = 0.4
-     *   normalizedRating  = avgRating / 5.0          (0..1)
-     *   completionFactor  = min(completedTasks / 10.0, 1.0)  (caps at 10 tasks → 1.0)
-     *   reliabilityScore  = (normalizedRating * ratingWeight + completionFactor * completionWeight) * 5.0
-     * </pre>
+     * <p>Data flow:</p>
+     * <ol>
+     *   <li>Fetch all feedback where this family is the <em>target</em> → derive {@code n} and {@code avgRating}.</li>
+     *   <li>Fetch the platform-wide mean rating ({@code m}) from the feedback table.</li>
+     *   <li>Count COMPLETED tasks where this family is the <em>helper</em>.</li>
+     *   <li>Delegate score computation to {@link BayesianReputationAlgorithm#compute}.</li>
+     *   <li>Persist the updated {@link Sec103_1093910_Reputation} record.</li>
+     * </ol>
+     *
+     * <p>Called automatically after every feedback submission, feedback update,
+     * feedback deletion, and task completion.</p>
      */
     public Sec103_1093910_Reputation recalculate(Long familyId) {
-        // Aggregate feedback ratings for this family as the target
-        List<com.abatye.family_help_uae.model.Sec103_1093910_Feedback> feedbackList =
+
+        // ── 1. Aggregate this family's received ratings ────────────────────────
+        List<Sec103_1093910_Feedback> feedbackList =
                 feedbackRepository.findByTargetFamilyId(familyId);
 
-        int totalReviews = feedbackList.size();
+        int    totalReviews = feedbackList.size();
         double avgRatingRaw = feedbackList.stream()
-                .mapToInt(com.abatye.family_help_uae.model.Sec103_1093910_Feedback::getRating)
+                .mapToInt(Sec103_1093910_Feedback::getRating)
                 .average()
                 .orElse(0.0);
 
-        // Count tasks where this family is the helper and status is COMPLETED
+        // ── 2. Get the platform-wide mean rating (global mean m) ───────────────
+        //    Falls back to BayesianReputationAlgorithm.DEFAULT_GLOBAL_MEAN (3.0)
+        //    if the feedback table is empty (cold-start).
+        double globalMean = feedbackRepository.getGlobalMeanRating();
+
+        // ── 3. Count this family's COMPLETED helper tasks ─────────────────────
         long completedTasks = helpTaskRepository.findByHelperFamilyId(familyId).stream()
                 .filter(t -> "COMPLETED".equalsIgnoreCase(t.getStatus()))
                 .count();
 
-        // Compute composite reliability score
-        double normalizedRating = avgRatingRaw / 5.0;
-        double completionFactor = Math.min(completedTasks / 10.0, 1.0);
-        double rawScore = (normalizedRating * 0.6 + completionFactor * 0.4) * 5.0;
+        // ── 4. Delegate scoring to the standalone algorithm ───────────────────
+        BigDecimal reliabilityScore = BayesianReputationAlgorithm.compute(
+                totalReviews,
+                avgRatingRaw,
+                globalMean,
+                completedTasks
+        );
 
-        BigDecimal avgRating = BigDecimal.valueOf(avgRatingRaw).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal reliabilityScore = BigDecimal.valueOf(rawScore).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal avgRating = totalReviews > 0
+                ? BigDecimal.valueOf(avgRatingRaw).setScale(2, RoundingMode.HALF_UP)
+                : BigDecimal.ZERO;
 
+        // ── 5. Persist ────────────────────────────────────────────────────────
         Sec103_1093910_Reputation reputation = reputationRepository.findByFamilyId(familyId)
                 .orElseGet(() -> {
                     Sec103_1093910_Reputation r = new Sec103_1093910_Reputation();
-                    com.abatye.family_help_uae.model.Sec103_1093910_Family family = 
+                    com.abatye.family_help_uae.model.Sec103_1093910_Family family =
                             familyRepository.findById(familyId).orElseThrow(() ->
                             new Sec103_1093910_ResourceNotFoundException("Family not found"));
                     r.setFamily(family);
