@@ -35,3 +35,4 @@ build/
 ### Secrets
 .env
 src/main/resources/application.properties
+Assignment2.pdf
