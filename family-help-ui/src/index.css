@@ -98,6 +98,17 @@ body {
   color: var(--primary);
 }
 
+/* Buttons inside nav-links should not inherit anchor nav styles */
+.nav-links a.btn {
+  padding: 0.6rem 1.4rem;
+  line-height: 1;
+  color: white;
+}
+
+.nav-links a.btn:hover {
+  color: white;
+}
+
 .nav-links a.active::after {
   content: '';
   position: absolute;

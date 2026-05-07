@@ -154,7 +154,7 @@ const Navbar = () => {
                 {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
               </button>
               <NavLink to="/login">Login</NavLink>
-              <Link to="/signup" className="btn btn-primary">Sign Up</Link>
+              <Link to="/signup" className="btn btn-primary" style={{ padding: '0.6rem 1.4rem', lineHeight: 1 }}>Sign Up</Link>
             </div>
           )}
         </div>
