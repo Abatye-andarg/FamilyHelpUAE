@@ -35,10 +35,20 @@ export const helpService = {
 export const taskService = {
   getTasks: (params) => api.get('/tasks', { params }),
   createTask: (task) => api.post('/tasks', task),
+  completeTask: (taskId) => api.put(`/tasks/${taskId}`, { status: 'COMPLETED' }),
 };
 
 export const reputationService = {
   getReputation: (familyId) => api.get(`/reputations/${familyId}`),
+};
+
+export const feedbackService = {
+  // Get all feedback for a target family (to display reviews)
+  getByTarget: (targetFamilyId) => api.get('/feedback', { params: { targetFamilyId } }),
+  // Check if current user already rated a specific task
+  getByTask: (helpTaskId) => api.get('/feedback', { params: { helpTaskId } }),
+  // Submit a new rating
+  submit: (payload) => api.post('/feedback', payload),
 };
 
 export default api;
