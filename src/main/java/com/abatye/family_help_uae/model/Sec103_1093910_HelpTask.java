@@ -2,6 +2,7 @@ package com.abatye.family_help_uae.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,24 +22,29 @@ public class Sec103_1093910_HelpTask {
      * XOR constraint: either help_request_id OR help_offer_id must be NOT NULL (not both, not neither).
      * Enforced at the application/DB level; both are nullable at the column level.
      */
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "help_request_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_HelpRequest helpRequest;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "help_offer_id")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_HelpOffer helpOffer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "category_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_HelpCategory category;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "requester_family_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_Family requesterFamily;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "helper_family_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_Family helperFamily;
 
     @Column(name = "status", nullable = false, length = 20)

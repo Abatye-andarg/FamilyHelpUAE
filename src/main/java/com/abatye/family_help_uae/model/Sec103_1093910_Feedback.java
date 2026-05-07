@@ -2,6 +2,8 @@ package com.abatye.family_help_uae.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDateTime;
 
 @Entity
@@ -27,14 +29,17 @@ public class Sec103_1093910_Feedback {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "help_task_id", nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)  // accepted on POST input, excluded from response output
     private Sec103_1093910_HelpTask helpTask;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "reviewer_family_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_Family reviewerFamily;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "target_family_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_Family targetFamily;
 
     /**

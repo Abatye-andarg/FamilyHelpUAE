@@ -2,6 +2,7 @@ package com.abatye.family_help_uae.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,9 +17,10 @@ public class Sec103_1093910_Reputation {
     @Column(name = "family_id", nullable = false)
     private Long familyId;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.EAGER)
     @MapsId
     @JoinColumn(name = "family_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Sec103_1093910_Family family;
 
     @Column(name = "avg_rating", nullable = false, precision = 3, scale = 2)
