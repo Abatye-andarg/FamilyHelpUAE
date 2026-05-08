@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/families")
 @RequiredArgsConstructor
 @Tag(name = "Family", description = "Endpoints for family profile management")
+@SecurityRequirement(name = "bearerAuth")
 public class Sec103_1093910_FamilyController {
 
     private final Sec103_1093910_FamilyService familyService;
