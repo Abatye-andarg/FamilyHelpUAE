@@ -36,3 +36,11 @@ build/
 .env
 src/main/resources/application.properties
 Assignment2.pdf
+
+### SSL / TLS Certificates — never commit private keys or keystores
+*.p12
+*.jks
+*.pem
+*.crt
+*.key
+src/main/resources/keystore.p12
