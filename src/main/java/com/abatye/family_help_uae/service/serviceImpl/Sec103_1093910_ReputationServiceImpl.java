@@ -1,5 +1,6 @@
 package com.abatye.family_help_uae.service.serviceImpl;
 
+import com.abatye.family_help_uae.config.Sec103_1093910_CacheConfig;
 import com.abatye.family_help_uae.exception.Sec103_1093910_InvalidOperationException;
 import com.abatye.family_help_uae.exception.Sec103_1093910_ResourceNotFoundException;
 import com.abatye.family_help_uae.model.Sec103_1093910_Feedback;
@@ -11,6 +12,9 @@ import com.abatye.family_help_uae.repository.Sec103_1093910_FamilyRepository;
 import com.abatye.family_help_uae.reputation.BayesianReputationAlgorithm;
 import com.abatye.family_help_uae.service.Sec103_1093910_ReputationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,6 +58,7 @@ public class Sec103_1093910_ReputationServiceImpl implements Sec103_1093910_Repu
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = Sec103_1093910_CacheConfig.CACHE_REPUTATIONS, key = "#familyId")
     public Optional<Sec103_1093910_Reputation> findByFamilyId(Long familyId) {
         return reputationRepository.findByFamilyId(familyId);
     }
@@ -74,6 +79,10 @@ public class Sec103_1093910_ReputationServiceImpl implements Sec103_1093910_Repu
     }
 
     @Override
+    @Caching(evict = {
+        @CacheEvict(value = Sec103_1093910_CacheConfig.CACHE_REPUTATIONS,   key = "#familyId"),
+        @CacheEvict(value = Sec103_1093910_CacheConfig.CACHE_GLOBAL_MEAN,   allEntries = true)
+    })
     public void deleteByFamilyId(Long familyId) {
         Sec103_1093910_Reputation reputation = reputationRepository.findByFamilyId(familyId)
                 .orElseThrow(() -> new Sec103_1093910_ResourceNotFoundException(
@@ -88,20 +97,41 @@ public class Sec103_1093910_ReputationServiceImpl implements Sec103_1093910_Repu
     }
 
     /**
+     * Returns the cached platform-wide mean rating used as the Bayesian prior.
+     *
+     * <p>Wraps {@link Sec103_1093910_FeedbackRepository#getGlobalMeanRating()} with a
+     * 5-minute in-memory cache (see {@link Sec103_1093910_CacheConfig#CACHE_GLOBAL_MEAN}).
+     * The key {@code "global"} is a fixed string because there is only one global mean
+     * for the entire platform.</p>
+     *
+     * <p>The cache is evicted by {@link #recalculate} and {@link #deleteByFamilyId}
+     * so that a fresh aggregate is fetched after any feedback or reputation change.</p>
+     */
+    @Cacheable(value = Sec103_1093910_CacheConfig.CACHE_GLOBAL_MEAN, key = "'global'")
+    public double getCachedGlobalMeanRating() {
+        return feedbackRepository.getGlobalMeanRating();
+    }
+
+    /**
      * Recalculates and persists the Bayesian reliability score for the given family.
      *
      * <p>Data flow:</p>
      * <ol>
      *   <li>Fetch all feedback where this family is the <em>target</em> → derive {@code n} and {@code avgRating}.</li>
-     *   <li>Fetch the platform-wide mean rating ({@code m}) from the feedback table.</li>
+     *   <li>Fetch the platform-wide mean rating ({@code m}) from cache (or DB on miss).</li>
      *   <li>Count COMPLETED tasks where this family is the <em>helper</em>.</li>
      *   <li>Delegate score computation to {@link BayesianReputationAlgorithm#compute}.</li>
      *   <li>Persist the updated {@link Sec103_1093910_Reputation} record.</li>
+     *   <li>Evict the now-stale reputation and global mean cache entries.</li>
      * </ol>
      *
      * <p>Called automatically after every feedback submission, feedback update,
      * feedback deletion, and task completion.</p>
      */
+    @Caching(evict = {
+        @CacheEvict(value = Sec103_1093910_CacheConfig.CACHE_REPUTATIONS, key = "#familyId"),
+        @CacheEvict(value = Sec103_1093910_CacheConfig.CACHE_GLOBAL_MEAN, allEntries = true)
+    })
     public Sec103_1093910_Reputation recalculate(Long familyId) {
 
         // ── 1. Aggregate this family's received ratings ────────────────────────
@@ -114,10 +144,10 @@ public class Sec103_1093910_ReputationServiceImpl implements Sec103_1093910_Repu
                 .average()
                 .orElse(0.0);
 
-        // ── 2. Get the platform-wide mean rating (global mean m) ───────────────
+        // ── 2. Get the platform-wide mean rating (global mean m) via cache ────
         //    Falls back to BayesianReputationAlgorithm.DEFAULT_GLOBAL_MEAN (3.0)
-        //    if the feedback table is empty (cold-start).
-        double globalMean = feedbackRepository.getGlobalMeanRating();
+        //    if the feedback table is empty (cold-start). Cache TTL = 5 min.
+        double globalMean = getCachedGlobalMeanRating();
 
         // ── 3. Count this family's COMPLETED helper tasks ─────────────────────
         long completedTasks = helpTaskRepository.findByHelperFamilyId(familyId).stream()
