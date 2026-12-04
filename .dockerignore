@@ -1,0 +1,10 @@
+# Never bake local secrets into the image
+src/main/resources/application.properties
+src/main/resources/*.p12
+.env
+# Not needed for the back-end build
+family-help-ui
+target
+.git
+.github
+*.md
