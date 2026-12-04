@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import ServerWakeNotice from './components/ServerWakeNotice';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -20,6 +21,7 @@ function App() {
     <AuthProvider>
       <Router>
         <Navbar />
+        <ServerWakeNotice />
         <main className="fade-in">
           <Routes>
             <Route path="/" element={<Home />} />

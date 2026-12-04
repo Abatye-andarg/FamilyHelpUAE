@@ -7,14 +7,47 @@ const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
+// The API runs on a free host that sleeps when idle; the first request can take
+// up to a minute. Requests slower than SLOW_MS are reported so the UI can explain.
+const SLOW_MS = 3000;
+let slowRequests = 0;
+const reportSlow = (delta) => {
+  slowRequests += delta;
+  window.dispatchEvent(new CustomEvent('API_SLOW', { detail: slowRequests > 0 }));
+};
+
+const finishRequest = (config) => {
+  if (!config) return;
+  clearTimeout(config.slowTimer);
+  if (config.markedSlow) reportSlow(-1);
+};
+
 // Interceptor to add JWT token to every request
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  config.slowTimer = setTimeout(() => {
+    config.markedSlow = true;
+    reportSlow(1);
+  }, SLOW_MS);
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => {
+    finishRequest(response.config);
+    return response;
+  },
+  (error) => {
+    finishRequest(error.config);
+    return Promise.reject(error);
+  }
+);
+
+// Start waking the server as soon as the site opens. Any reply (even 401) means it is up.
+export const wakeServer = () => api.get('/categories').catch(() => {});
 
 export const authService = {
   login: (email, password) => api.post('/auth/signin', { email, password }),
