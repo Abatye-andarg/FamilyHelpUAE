@@ -72,9 +72,9 @@ const Home = () => {
             <h2 className="home-shoutouts-title">Recent Neighborhood Shoutouts</h2>
             <div className="home-shoutouts-grid">
               {[
-                { initial: 'M', name: 'Mansour Family', time: '2 hours ago in Dubai Marina', quote: '"Thank you to the Smith family for helping us with the heavy lifting today. Such a great community!"', color: 'green' },
-                { initial: 'L', name: 'Lopez Family',   time: '5 hours ago in Al Reem',     quote: '"Just shared some home-grown vegetables with the family next door. Love this platform!"',          color: 'blue' },
-                { initial: 'A', name: 'Ahmed Family',   time: 'Yesterday in Sharjah',        quote: '"Grateful for the school pickup help. It really saved our afternoon!"',                            color: 'yellow' },
+                { initial: 'M', name: "John's Family", time: '2 hours ago in Dubai Marina', quote: '"Thank you to the Smith family for helping us with the heavy lifting today. Such a great community!"', color: 'green' },
+                { initial: 'L', name: "Lopez's Family",   time: '5 hours ago in Al Reem',     quote: '"Just shared some home-grown vegetables with the family next door. Love this platform!"',          color: 'blue' },
+                { initial: 'A', name: "Ahmed's Family",   time: 'Yesterday in Sharjah',        quote: '"Grateful for the school pickup help. It really saved our afternoon!"',                            color: 'yellow' },
               ].map(({ initial, name, time, quote, color }) => (
                 <div key={name} className="card home-shoutout-card">
                   <div className="home-shoutout-header">
@@ -163,7 +163,12 @@ const Home = () => {
             <h3>Reputation System</h3>
             <p className="home-feature-desc">Build your status as a pillar of the community by helping those around you.</p>
           </div>
+         
         </div>
+
+         <div className="home-guest-cta" style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
+            <Link to="/signup" className="btn btn-primary">Join the Initiative</Link>
+          </div>
       </section>
     </div>
   );

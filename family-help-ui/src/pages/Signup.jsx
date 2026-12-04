@@ -61,7 +61,7 @@ const Signup = () => {
                 value={formData.familyName}
                 onChange={handleChange}
                 required
-                placeholder="The Al-Maktoum Family"
+                placeholder="John Doe Family"
               />
             </div>
           </div>

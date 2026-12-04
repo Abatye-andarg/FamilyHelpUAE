@@ -41,7 +41,7 @@ public class Sec103_1093910_FamilyController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Operation(summary = "List all families", description = "Returns a list of all registered families.")
     @ApiResponse(responseCode = "200", description = "Families retrieved successfully")
     public ResponseEntity<List<Sec103_1093910_FamilyDTO>> getAll() {
@@ -52,7 +52,7 @@ public class Sec103_1093910_FamilyController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Operation(summary = "Get a family by ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Family found"),
@@ -67,7 +67,7 @@ public class Sec103_1093910_FamilyController {
     }
 
     @GetMapping("/by-email")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Operation(summary = "Find a family by email address")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Family found"),
@@ -82,7 +82,7 @@ public class Sec103_1093910_FamilyController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Operation(summary = "Update a family profile", description = "Updates name, address, phone, and email.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Profile updated"),
@@ -96,7 +96,7 @@ public class Sec103_1093910_FamilyController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Operation(summary = "Delete a family account")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Family deleted"),

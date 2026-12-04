@@ -26,7 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/messages")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 @Tag(name = "Message", description = "Inter-family messaging within the context of a support task")
 @SecurityRequirement(name = "bearerAuth")
 public class Sec103_1093910_MessageController {

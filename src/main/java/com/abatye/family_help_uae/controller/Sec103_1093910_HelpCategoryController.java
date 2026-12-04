@@ -26,7 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/categories")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 @Tag(name = "Help Category", description = "Manage help service categories (e.g., Tutoring, Childcare, Transport)")
 @SecurityRequirement(name = "bearerAuth")
 public class Sec103_1093910_HelpCategoryController {

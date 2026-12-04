@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/reputations")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 @Tag(name = "Reputation", description = "View and manage family trust and reputation scores")
 @SecurityRequirement(name = "bearerAuth")
 public class Sec103_1093910_ReputationController {

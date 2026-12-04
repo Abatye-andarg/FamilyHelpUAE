@@ -27,7 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/feedback")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 @Tag(name = "Feedback", description = "Submit and manage ratings/reviews between families")
 @SecurityRequirement(name = "bearerAuth")
 public class Sec103_1093910_FeedbackController {

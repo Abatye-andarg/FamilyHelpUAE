@@ -27,7 +27,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/offers")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('USER')")
+@PreAuthorize("hasAnyRole('USER', 'ADMIN')")
 @Tag(name = "Help Offer", description = "Post and manage support offers to the community")
 @SecurityRequirement(name = "bearerAuth")
 public class Sec103_1093910_HelpOfferController {
