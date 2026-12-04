@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api, { helpService, taskService } from '../services/api';
+import { helpService, taskService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
-import { AlertCircle, User, HandHeart } from 'lucide-react';
+import { AlertCircle, HandHeart } from 'lucide-react';
 
 const RequestsView = () => {
   const { user } = useAuth();

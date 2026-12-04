@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'https://localhost:8443/api';
+// Set VITE_API_BASE_URL in Vercel (e.g. https://api-familyhelp.abat.dev/api).
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://localhost:8443/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

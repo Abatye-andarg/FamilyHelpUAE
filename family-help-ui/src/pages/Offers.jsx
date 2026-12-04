@@ -1,4 +1,3 @@
-import React from 'react';
 import OffersView from '../components/OffersView';
 
 const Offers = () => {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -17,23 +17,24 @@ const Navbar = () => {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  const fetchUnreadCount = async () => {
-    if (!user) return;
-    try {
-      const res = await api.get('/messages/unread-count', {
-        params: { familyId: user.id }
-      });
-      setUnreadCount(res.data);
-    } catch (err) {
-      console.error('Failed to fetch unread count', err);
-    }
-  };
-
   useEffect(() => {
+    if (!user) return;
+
+    const fetchUnreadCount = async () => {
+      try {
+        const res = await api.get('/messages/unread-count', {
+          params: { familyId: user.id }
+        });
+        setUnreadCount(res.data);
+      } catch (err) {
+        console.error('Failed to fetch unread count', err);
+      }
+    };
+
     fetchUnreadCount();
     const interval = setInterval(fetchUnreadCount, 10000);
 
-    // Instant Refresh Listener
+    // Instant refresh when another component sends a message
     window.addEventListener('REFRESH_NOTIFICATIONS', fetchUnreadCount);
 
     return () => {
