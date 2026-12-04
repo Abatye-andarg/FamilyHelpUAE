@@ -117,4 +117,4 @@ family-help-ui/    React front-end
 
 ## Background
 
-Started as a course project for CSC 408 Distributed Information Systems at Abu Dhabi University (Spring 2026), then cleaned up, tested and containerised for this portfolio.
+Started as a course project for Distributed Information Systems at Abu Dhabi University (Spring 2026).
