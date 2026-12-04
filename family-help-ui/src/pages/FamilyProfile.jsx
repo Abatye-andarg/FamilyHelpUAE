@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import api, { reputationService, taskService, feedbackService } from '../services/api';
 import { useAuth } from '../context/AuthContext';

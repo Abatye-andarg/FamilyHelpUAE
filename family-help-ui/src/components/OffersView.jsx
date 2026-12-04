@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import api, { helpService } from '../services/api';
+import { useEffect, useState } from 'react';
+import { helpService } from '../services/api';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, User, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 
 const OffersView = () => {
   const navigate = useNavigate();

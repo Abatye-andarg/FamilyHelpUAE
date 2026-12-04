@@ -1,0 +1,28 @@
+# Local demo: MySQL + API. Run the front-end separately with `npm run dev`.
+# The values below are for local use only; set real ones on your host.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: family_help_uae
+      MYSQL_USER: familyhelp
+      MYSQL_PASSWORD: familyhelp
+      MYSQL_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/family_help_uae?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: familyhelp
+      SPRING_DATASOURCE_PASSWORD: familyhelp
+      FAMILYHELP_JWTSECRET: local-demo-secret-change-me-at-least-32-characters-long
+      FAMILYHELP_CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"

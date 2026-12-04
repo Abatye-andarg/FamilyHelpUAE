@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import api, { reputationService, taskService, categoryService, helpService } from '../services/api';
-import { Star, CheckCircle, TrendingUp, MessageSquare, Plus, Mail, Trash2, AlertTriangle, ClipboardCheck, User } from 'lucide-react';
+import { Star, CheckCircle, TrendingUp, Plus, Mail, Trash2, AlertTriangle, ClipboardCheck, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 

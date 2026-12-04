@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -61,7 +61,7 @@ const Signup = () => {
                 value={formData.familyName}
                 onChange={handleChange}
                 required
-                placeholder="The Al-Maktoum Family"
+                placeholder="John Doe Family"
               />
             </div>
           </div>
